@@ -8,6 +8,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 from tests.utils import file_contains_text, is_valid_yaml, run_within_dir
 
@@ -844,6 +845,30 @@ def test_development_python_version(cookies, tmp_path, minimum_python_version, d
         assert file_contains_text(
             f"{result.project_path}/pyproject.toml", f'requires-python = ">={minimum_python_version},<4.0"'
         )
+
+
+def test_ci_matrix_pins_uv_to_matrix_python(cookies, tmp_path):
+    """Each test-matrix job runs on its own Python, not the one in .python-version (issue #2)"""
+    with run_within_dir(tmp_path):
+        result = cookies.bake(extra_context={"minimum_python_version": "3.11", "development_python_version": "3.14"})
+        assert result.exit_code == 0
+        workflow = yaml.safe_load((result.project_path / ".github" / "workflows" / "main.yml").read_text())
+        job = workflow["jobs"]["tests-and-type-check"]
+        assert job["strategy"]["matrix"]["python-version"] == ["3.11", "3.12", "3.13", "3.14"]
+        assert job["env"]["UV_PYTHON"] == "${{ matrix.python-version }}"
+        guard = next(step for step in job["steps"] if step.get("name") == "Confirm the interpreter under test")
+        assert "${{ matrix.python-version }}" in guard["run"]
+        step_names = [step.get("name") for step in job["steps"]]
+        assert step_names.index("Confirm the interpreter under test") < step_names.index("Run tests")
+
+        tox = (result.project_path / "tox.ini").read_text()
+        assert "UV_PYTHON = {envpython}" in tox
+
+        # actions/setup-python has no 3.9 build for recent runner images; uv installs the interpreter instead.
+        action_path = result.project_path / ".github" / "actions" / "setup-python-env" / "action.yml"
+        action = yaml.safe_load(action_path.read_text())
+        assert not any("setup-python" in step.get("uses", "") for step in action["runs"]["steps"])
+        assert action["inputs"]["python-version"]["default"] == ""
 
 
 def test_development_python_version_below_minimum_fails(cookies, tmp_path):

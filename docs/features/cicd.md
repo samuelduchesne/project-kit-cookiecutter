@@ -16,8 +16,10 @@ added with the following structure:
 
 `main.yml` is triggered on pushes to `main` and on pull requests. It runs
 quality checks (linting, formatting, type checking) and tests across
-multiple Python versions (3.9-3.14). The workflow uses the
-`setup-python-env` action to set up the environment with uv.
+every Python version from `minimum_python_version` up to 3.14. The workflow uses the
+`setup-python-env` action to set up the environment with uv. uv installs each
+interpreter itself, and each test job pins uv to its matrix version, so the job
+labelled 3.11 really runs on 3.11 and does not follow `.python-version`.
 
 `on-release-main.yml` is triggered whenever a new release is published.
 It publishes the project to PyPI if `publish_to_pypi` is set to
