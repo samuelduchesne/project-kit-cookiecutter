@@ -864,6 +864,12 @@ def test_ci_matrix_pins_uv_to_matrix_python(cookies, tmp_path):
         tox = (result.project_path / "tox.ini").read_text()
         assert "UV_PYTHON = {envpython}" in tox
 
+        # actions/setup-python has no 3.9 build for recent runner images; uv installs the interpreter instead.
+        action_path = result.project_path / ".github" / "actions" / "setup-python-env" / "action.yml"
+        action = yaml.safe_load(action_path.read_text())
+        assert not any("setup-python" in step.get("uses", "") for step in action["runs"]["steps"])
+        assert action["inputs"]["python-version"]["default"] == ""
+
 
 def test_development_python_version_below_minimum_fails(cookies, tmp_path):
     """Test that a development version lower than the minimum is rejected"""
