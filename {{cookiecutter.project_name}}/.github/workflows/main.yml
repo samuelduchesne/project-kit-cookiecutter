@@ -37,6 +37,9 @@ jobs:
       matrix:
         python-version: [{% for ver in versions[min_idx:] %}"{{ ver }}"{% if not loop.last %}, {% endif %}{% endfor %}]
       fail-fast: false
+    env:
+      # Without this, uv follows .python-version and every matrix entry runs the development Python.
+      UV_PYTHON: {% raw %}${{ matrix.python-version }}{% endraw %}
     defaults:
       run:
         shell: bash
@@ -48,6 +51,15 @@ jobs:
         uses: ./.github/actions/setup-python-env
         with:
           python-version: {% raw %}${{ matrix.python-version }}{% endraw %}
+
+      - name: Confirm the interpreter under test
+        run: |
+          uv run python - <<'PY'
+          import sys
+          want = "{% raw %}${{ matrix.python-version }}{% endraw %}"
+          got = f"{sys.version_info.major}.{sys.version_info.minor}"
+          assert got == want.rstrip("t"), f"expected Python {want}, got {sys.version}"
+          PY
 
       - name: Run tests
         run: uv run python -m pytest tests{% if cookiecutter.codecov %} --cov --cov-config=pyproject.toml --cov-report=xml{% endif %}

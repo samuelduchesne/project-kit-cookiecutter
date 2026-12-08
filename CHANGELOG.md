@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Every job of the generated Python test matrix now runs on its own Python version. uv followed `.python-version`, so all jobs ran the development version and the minimum supported version was never tested. The workflow sets `UV_PYTHON` from the matrix and fails if the interpreter does not match; `tox.ini` pins uv the same way. Existing projects keep the bug until they are upgraded.
+
 ## [1.0.0] - 2026-11-02
 
 First tagged release of the Python and Node (TypeScript) templates.
