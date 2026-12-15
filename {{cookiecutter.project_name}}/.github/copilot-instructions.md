@@ -98,7 +98,7 @@ def test_invalid_input_raises_value_error():
 - **Types**: All functions must have type annotations
 - **Data**: Use dataclasses/Pydantic, not raw dicts
 - **Errors**: Use specific exceptions, document with `Raises:`
-- **Tests**: Write tests for all new code
+- **Tests**: Test behavior that could plausibly break, at the lowest tier that can catch it. Extend or parametrize an existing test before adding one, and delete tests that the change makes redundant
 - **Style**: 120 char line length, Google/NumPy docstrings
 {%- if cookiecutter.changelog %}
 - **Changelog**: Add an entry under `## [Unreleased]` in `CHANGELOG.md` for user-facing changes, using the Keep a Changelog categories (Added, Changed, Deprecated, Removed, Fixed, Security)
