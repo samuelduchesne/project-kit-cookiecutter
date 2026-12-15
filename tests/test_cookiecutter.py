@@ -990,3 +990,26 @@ def test_pre_commit_leaves_tool_managed_files_alone(cookies, tmp_path):
             assert subprocess.call(shlex.split("uvx pre-commit run -a")) == 0
             changed = subprocess.check_output(shlex.split("git diff --name-only"), text=True)
             assert changed == "", f"hooks modified files:\n{changed}"
+
+
+@pytest.mark.parametrize("codecov", [True, False])
+def test_tox_coverage_flags_follow_codecov(cookies, tmp_path, codecov):
+    """tox must pass --cov to pytest only when pytest-cov is installed."""
+    with run_within_dir(tmp_path):
+        result = cookies.bake(extra_context={"codecov": codecov})
+        assert result.exit_code == 0
+        tox = (result.project_path / "tox.ini").read_text()
+        assert ("--cov" in tox) is codecov
+
+
+@pytest.mark.skipif(shutil.which("uv") is None, reason="needs uv")
+@pytest.mark.parametrize("codecov", [True, False])
+def test_generated_tox_passes(cookies, tmp_path, codecov):
+    """The generated project's own tox run passes, with and without coverage."""
+    with run_within_dir(tmp_path):
+        context = {"codecov": codecov, "minimum_python_version": "3.12", "development_python_version": "3.12"}
+        project = cookies.bake(extra_context=context).project_path
+        with run_within_dir(str(project)):
+            subprocess.check_call(shlex.split("git init -q -b main"))
+            subprocess.check_call(shlex.split("uv sync -q"))
+            assert subprocess.call(shlex.split("uv run tox -e py312")) == 0
