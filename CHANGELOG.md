@@ -10,7 +10,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - The generated agent instructions (`AGENTS.md`, `.cursorrules` and `copilot-instructions.md`, Python and Node) no longer ask for tests with every code change. They ask for tests of behavior that could plausibly break, prefer extending an existing test, and ask for redundant tests to be deleted. The old rule made spec-kit add test tasks to every specification, which grew suites to thousands of tests.
-
 - Generated `tox.ini` and `make test` no longer pass `--doctest-modules`. It only collected from `tests/`, so package doctests never ran, and CI never passed it.
 
 ### Fixed
