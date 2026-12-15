@@ -17,7 +17,7 @@ Initially, if all features are selected, the following commands are available:
 |:-------------|:----------------------------------|:------------|
 | <nobr>`make install`</nobr> | `uv sync && uv run pre-commit install` | Install the uv environment and pre-commit hooks |
 | <nobr>`make check`</nobr> | See [check commands](#check-command-breakdown) | Lint and check code |
-| <nobr>`make test`</nobr> | `uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml` | Test the code with pytest |
+| <nobr>`make test`</nobr> | `uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml` | Test the code with pytest. The `--cov` flags are only there when `codecov` is `true`. |
 | <nobr>`make build`</nobr> | `uvx --from build pyproject-build --installer uv` | Build wheel file |
 | <nobr>`make clean-build`</nobr> | `uv run python -c "import shutil; import os; shutil.rmtree('dist') if os.path.exists('dist') else None"` | Clean build artifacts |
 | <nobr>`make publish`</nobr> | `uvx twine upload --repository-url https://upload.pypi.org/legacy/ dist/*` | Publish a release to PyPI |

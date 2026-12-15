@@ -146,16 +146,18 @@ def test_codecov(cookies, tmp_path):
         assert is_valid_yaml(result.project_path / ".github" / "workflows" / "main.yml")
         assert os.path.isfile(f"{result.project_path}/codecov.yaml")
         assert os.path.isfile(f"{result.project_path}/.github/workflows/validate-codecov-config.yml")
+        assert "--cov" in (result.project_path / "tox.ini").read_text()
 
 
 def test_not_codecov(cookies, tmp_path):
     with run_within_dir(tmp_path):
-        result = cookies.bake(extra_context={"codecov": False})
+        result = cookies.bake(extra_context={"codecov": False, "agent_profile": "full"})
         assert result.exit_code == 0
         assert is_valid_yaml(result.project_path / ".github" / "workflows" / "main.yml")
         assert not os.path.isfile(f"{result.project_path}/codecov.yaml")
         assert not os.path.isfile(f"{result.project_path}/.github/workflows/validate-codecov-config.yml")
         assert "--cov" not in (result.project_path / "tox.ini").read_text()
+        assert "--cov" not in (result.project_path / "AGENTS.md").read_text()
 
 
 def test_remove_release_workflow(cookies, tmp_path):

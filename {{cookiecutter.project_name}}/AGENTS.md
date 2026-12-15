@@ -98,9 +98,11 @@ uv run pytest tests/test_module.py::test_function_name
 
 # Run with verbose output
 uv run pytest -v
+{%- if cookiecutter.codecov %}
 
 # Run with coverage
 uv run pytest --cov
+{%- endif %}
 ```
 
 ### Writing Tests

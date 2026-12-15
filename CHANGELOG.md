@@ -11,9 +11,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The generated agent instructions (`AGENTS.md`, `.cursorrules` and `copilot-instructions.md`, Python and Node) no longer ask for tests with every code change. They ask for tests of behavior that could plausibly break, prefer extending an existing test, and ask for redundant tests to be deleted. The old rule made spec-kit add test tasks to every specification, which grew suites to thousands of tests.
 
+- Generated `tox.ini` and `make test` no longer pass `--doctest-modules`. It only collected from `tests/`, so package doctests never ran, and CI never passed it.
+
 ### Fixed
 
-- `tox` no longer fails in generated Python projects with `codecov` turned off. `tox.ini` passed `--cov` flags to pytest, but `pytest-cov` is only installed when `codecov` is on.
+- Each generated `tox` environment now syncs into its own directory. Before, every environment rebuilt the project's `.venv` on its own Python, so `tox` left `.venv` on the wrong Python and `tox -p` raced.
+- `tox` no longer fails in generated Python projects with `codecov` turned off. `tox.ini` passed `--cov` flags to pytest, but `pytest-cov` is only installed when `codecov` is on. Existing projects keep the bug until they are upgraded (`cruft update`), or can delete the `--cov` flags from `tox.ini` by hand.
 - Every job of the generated Python test matrix now runs on its own Python version. uv followed `.python-version`, so all jobs ran the development version and the minimum supported version was never tested. The workflow sets `UV_PYTHON` from the matrix and fails if the interpreter does not match; `tox.ini` pins uv the same way. Existing projects keep the bug until they are upgraded.
 - The generated `setup-python-env` action lets uv install Python instead of `actions/setup-python`, which has no Python 3.9 build for the Ubuntu 26.04 runner image, so CI failed for projects that support 3.9.
 

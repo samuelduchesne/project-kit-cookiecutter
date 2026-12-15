@@ -27,7 +27,7 @@ test: ## Test the code with pytest
 {%- if cookiecutter.codecov %}
 	@uv run python -m pytest --cov --cov-config=pyproject.toml --cov-report=xml
 {%- else %}
-	@uv run python -m pytest --doctest-modules
+	@uv run python -m pytest
 {%- endif%}
 
 .PHONY: build
