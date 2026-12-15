@@ -146,15 +146,18 @@ def test_codecov(cookies, tmp_path):
         assert is_valid_yaml(result.project_path / ".github" / "workflows" / "main.yml")
         assert os.path.isfile(f"{result.project_path}/codecov.yaml")
         assert os.path.isfile(f"{result.project_path}/.github/workflows/validate-codecov-config.yml")
+        assert "--cov" in (result.project_path / "tox.ini").read_text()
 
 
 def test_not_codecov(cookies, tmp_path):
     with run_within_dir(tmp_path):
-        result = cookies.bake(extra_context={"codecov": False})
+        result = cookies.bake(extra_context={"codecov": False, "agent_profile": "full"})
         assert result.exit_code == 0
         assert is_valid_yaml(result.project_path / ".github" / "workflows" / "main.yml")
         assert not os.path.isfile(f"{result.project_path}/codecov.yaml")
         assert not os.path.isfile(f"{result.project_path}/.github/workflows/validate-codecov-config.yml")
+        assert "--cov" not in (result.project_path / "tox.ini").read_text()
+        assert "--cov" not in (result.project_path / "AGENTS.md").read_text()
 
 
 def test_remove_release_workflow(cookies, tmp_path):
@@ -862,7 +865,8 @@ def test_ci_matrix_pins_uv_to_matrix_python(cookies, tmp_path):
         assert step_names.index("Confirm the interpreter under test") < step_names.index("Run tests")
 
         tox = (result.project_path / "tox.ini").read_text()
-        assert "UV_PYTHON = {envpython}" in tox
+        assert "uv sync --python {envpython}" in tox
+        assert "uv run --python {envpython}" in tox
 
         # actions/setup-python has no 3.9 build for recent runner images; uv installs the interpreter instead.
         action_path = result.project_path / ".github" / "actions" / "setup-python-env" / "action.yml"
