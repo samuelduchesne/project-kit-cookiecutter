@@ -865,7 +865,8 @@ def test_ci_matrix_pins_uv_to_matrix_python(cookies, tmp_path):
         assert step_names.index("Confirm the interpreter under test") < step_names.index("Run tests")
 
         tox = (result.project_path / "tox.ini").read_text()
-        assert "UV_PYTHON = {envpython}" in tox
+        assert "uv sync --python {envpython}" in tox
+        assert "uv run --python {envpython}" in tox
 
         # actions/setup-python has no 3.9 build for recent runner images; uv installs the interpreter instead.
         action_path = result.project_path / ".github" / "actions" / "setup-python-env" / "action.yml"
