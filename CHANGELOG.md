@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- The generated agent instructions (`AGENTS.md`, `.cursorrules` and `copilot-instructions.md`, Python and Node) no longer ask for tests with every code change. They ask for tests of behavior that could plausibly break, prefer extending an existing test, and ask for redundant tests to be deleted. The old rule made spec-kit add test tasks to every specification, which grew suites to thousands of tests.
+
 ### Fixed
 
 - Every job of the generated Python test matrix now runs on its own Python version. uv followed `.python-version`, so all jobs ran the development version and the minimum supported version was never tested. The workflow sets `UV_PYTHON` from the matrix and fails if the interpreter does not match; `tox.ini` pins uv the same way. Existing projects keep the bug until they are upgraded.

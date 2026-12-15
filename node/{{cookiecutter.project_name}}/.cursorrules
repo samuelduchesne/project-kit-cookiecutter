@@ -27,7 +27,7 @@ You are working on a TypeScript library that uses pnpm, Biome, TypeScript and Vi
 ## PR Guidelines
 
 - Small, focused PRs
-- Include/update tests
+- Test behavior that could plausibly break, at the lowest tier that can catch it. Extend or parametrize an existing test before adding one, and delete tests that the change makes redundant
 {%- if cookiecutter.changelog %}
 - Add an entry under `## [Unreleased]` in `CHANGELOG.md` for user-facing changes, using the Keep a Changelog categories (Added, Changed, Deprecated, Removed, Fixed, Security)
 {%- if cookiecutter.agent_profile == "full" %}; create the category heading if missing, e.g. `### Fixed` then `- Reject an empty name in greet.`{% endif %}

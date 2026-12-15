@@ -176,7 +176,12 @@ Never modify `params.yaml` without updating the schema.
 ## PR Etiquette
 
 - Create small, focused PRs addressing one concern
-- Include/update tests for all code changes
+- Test behavior, not tasks:
+  - Test behavior that could plausibly break, at the lowest tier that can catch it
+  - Extend or parametrize an existing test before adding one; do not write one test per requirement, scenario or task
+  - Delete tests that the change makes redundant
+  - Give a reason in the PR for each new integration test, and reuse shared fixtures
+  - Check every calculation against independently derived values
 {%- if cookiecutter.mkdocs %}
 - Update documentation for API changes
 {%- endif %}
@@ -197,7 +202,7 @@ Never modify `params.yaml` without updating the schema.
 ### Adding a New Module
 1. Create `{% if cookiecutter.layout == "src" %}src/{% endif %}{{ cookiecutter.project_slug }}/new_module.py`
 2. Add exports to `{% if cookiecutter.layout == "src" %}src/{% endif %}{{ cookiecutter.project_slug }}/__init__.py` if public
-3. Create `tests/test_new_module.py` with tests
+3. In `tests/test_new_module.py`, test the behavior that could plausibly break
 4. Run `make check && make test`
 
 ### Adding a Dependency

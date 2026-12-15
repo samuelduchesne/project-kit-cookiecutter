@@ -57,7 +57,7 @@ docs/               # MkDocs documentation
 ## PR Guidelines
 
 - Small, focused PRs
-- Include/update tests
+- Test behavior that could plausibly break, at the lowest tier that can catch it. Extend or parametrize an existing test before adding one, and delete tests that the change makes redundant
 {%- if cookiecutter.mkdocs %}
 - Update docs for API changes
 {%- endif %}

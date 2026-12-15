@@ -65,7 +65,12 @@ biome.json               # Lint and format rules
 ## PR Etiquette
 
 - Create small, focused PRs addressing one concern
-- Include/update tests for all code changes
+- Test behavior, not tasks:
+  - Test behavior that could plausibly break, at the lowest tier that can catch it
+  - Extend or parametrize an existing test before adding one; do not write one test per requirement, scenario or task
+  - Delete tests that the change makes redundant
+  - Give a reason in the PR for each new integration test, and reuse shared fixtures
+  - Check every calculation against independently derived values
 {%- if cookiecutter.changelog %}
 - Add an entry under `## [Unreleased]` in `CHANGELOG.md` for user-facing changes, using the Keep a Changelog categories (Added, Changed, Deprecated, Removed, Fixed, Security)
 {%- endif %}
@@ -83,7 +88,7 @@ biome.json               # Lint and format rules
 ### Adding a New Module
 1. Create `src/new-module.ts`
 2. Re-export its public API from `src/index.ts`
-3. Create `tests/new-module.test.ts` with tests
+3. In `tests/new-module.test.ts`, test the behavior that could plausibly break
 4. Run `make check && make test`
 
 ### Adding a Dependency

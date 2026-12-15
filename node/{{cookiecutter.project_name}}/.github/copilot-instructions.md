@@ -45,7 +45,7 @@ it("rejects an empty name", () => {
 
 - **Types**: strict TypeScript, no `any`
 - **Modules**: ES modules, `.js` in relative imports
-- **Tests**: Vitest tests for all new code
+- **Tests**: Vitest. Test behavior that could plausibly break, at the lowest tier that can catch it. Extend or parametrize an existing test before adding one, and delete tests that the change makes redundant
 - **Style**: Biome, 120 character lines
 {%- if cookiecutter.changelog %}
 - **Changelog**: Add an entry under `## [Unreleased]` in `CHANGELOG.md` for user-facing changes, using the Keep a Changelog categories (Added, Changed, Deprecated, Removed, Fixed, Security)
